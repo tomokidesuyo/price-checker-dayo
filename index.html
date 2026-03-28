@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Minecraft 価格チェッカー</title>
+
+<style>
+  body {
+    background-color: #3c3c3c;
+    font-family: "MS Gothic", monospace;
+    color: #fff;
+    text-align: center;
+    margin-top: 50px;
+  }
+
+  .container {
+    background-color: #2b2b2b;
+    border: 4px solid #000;
+    display: inline-block;
+    padding: 20px;
+    box-shadow: inset -4px -4px #1a1a1a, inset 4px 4px #555;
+  }
+
+  input {
+    background-color: #1a1a1a;
+    border: 2px solid #555;
+    color: #0f0;
+    padding: 10px;
+    margin: 10px;
+    width: 200px;
+    text-align: center;
+  }
+
+  button {
+    background-color: #6b6b6b;
+    border: 3px solid #000;
+    padding: 10px 20px;
+    color: white;
+    cursor: pointer;
+    box-shadow: inset -3px -3px #3a3a3a, inset 3px 3px #aaa;
+  }
+
+  #result {
+    margin-top: 20px;
+    font-size: 18px;
+    font-weight: bold;
+  }
+
+  .danger { color: #ff5555; }
+  .safe { color: #55ff55; }
+  .normal { color: #ffff55; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>🦴 利益付き価格チェック</h2>
+
+  <p>骨粉の販売価格（1個）</p>
+  <input type="number" id="bonemeal">
+
+  <p>骨ブロックの販売価格（1個）</p>
+  <input type="number" id="boneblock">
+
+  <br>
+  <button onclick="calculate()">チェック</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+  window.onload = function() {
+    bonemeal.value = localStorage.getItem("bonemeal") || "";
+    boneblock.value = localStorage.getItem("boneblock") || "";
+  }
+
+  function calculate() {
+    const bonemeal = Number(document.getElementById("bonemeal").value);
+    const boneblock = Number(document.getElementById("boneblock").value);
+
+    localStorage.setItem("bonemeal", bonemeal);
+    localStorage.setItem("boneblock", boneblock);
+
+    const per = boneblock / 9;
+    let diff = Math.abs(bonemeal - per);
+    let stackDiff = diff * 64;
+
+    let text = "";
+
+    if (bonemeal < per) {
+      text = "<span class='danger'>⚠ 骨ブロックで売るのは損！</span>";
+      text += "<br>👉 骨粉で売ると +" + diff.toFixed(2) + " 円/個 得";
+      text += "<br>👉 1スタックで +" + stackDiff.toFixed(2) + " 円 得";
+    } else if (bonemeal > per) {
+      text = "<span class='safe'>✔ 骨ブロックで売ってOK</span>";
+      text += "<br>👉 骨ブロックの方が +" + diff.toFixed(2) + " 円/個 高い";
+      text += "<br>👉 1スタックで +" + stackDiff.toFixed(2) + " 円 高い";
+    } else {
+      text = "<span class='normal'>＝ 完全に同じ価格</span>";
+    }
+
+    document.getElementById("result").innerHTML = text;
+  }
+</script>
+
+</body>
+</html>
